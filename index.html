@@ -1,205 +1,391 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Algoritmo de Berkeley</title>
 
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 *{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-  font-family:Arial;
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
 }
 
 body{
-  background:#f3f4f6;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  min-height:100vh;
-  padding:20px;
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:30px;
+    background:
+        radial-gradient(circle at top left, #2563eb 0%, transparent 30%),
+        radial-gradient(circle at bottom right, #7c3aed 0%, transparent 30%),
+        linear-gradient(135deg, #0f172a, #111827);
+    color:#fff;
 }
 
 .container{
-  width:650px;
-  background:white;
-  padding:30px;
-  border-radius:16px;
-  box-shadow:0 4px 20px rgba(0,0,0,0.1);
+    width:100%;
+    max-width:720px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,0.12);
+    border-radius:24px;
+    padding:35px;
+    box-shadow:
+        0 10px 40px rgba(0,0,0,0.35),
+        inset 0 1px 0 rgba(255,255,255,0.08);
 }
 
-h1{
-  text-align:center;
-  margin-bottom:20px;
+.topo{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.topo h1{
+    font-size:32px;
+    font-weight:700;
+    margin-bottom:10px;
+    background:linear-gradient(90deg,#60a5fa,#a78bfa);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.topo p{
+    color:#cbd5e1;
+    font-size:15px;
+}
+
+.card{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:18px;
+    padding:20px;
+    margin-bottom:20px;
+}
+
+.card-title{
+    font-size:16px;
+    font-weight:600;
+    margin-bottom:18px;
+    color:#e2e8f0;
 }
 
 .row{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:15px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
 }
 
 .bloco{
-  margin-bottom:15px;
+    margin-bottom:18px;
 }
 
 label{
-  display:block;
-  margin-bottom:6px;
-  font-weight:bold;
+    display:block;
+    margin-bottom:8px;
+    font-size:14px;
+    font-weight:600;
+    color:#dbeafe;
 }
 
 input{
-  width:100%;
-  padding:10px;
-  border:1px solid #ccc;
-  border-radius:8px;
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:14px;
+    outline:none;
+    font-size:15px;
+    background:rgba(255,255,255,0.08);
+    color:#fff;
+    border:1px solid rgba(255,255,255,0.1);
+    transition:0.25s;
+}
+
+input:hover{
+    border-color:rgba(96,165,250,0.5);
+}
+
+input:focus{
+    border-color:#60a5fa;
+    box-shadow:0 0 0 4px rgba(96,165,250,0.2);
+}
+
+input::-webkit-calendar-picker-indicator{
+    filter:invert(1);
+    cursor:pointer;
 }
 
 button{
-  width:100%;
-  padding:14px;
-  margin-top:10px;
-  background:#2563eb;
-  color:white;
-  border:none;
-  border-radius:10px;
-  font-size:16px;
-  cursor:pointer;
-  font-weight:bold;
+    width:100%;
+    padding:16px;
+    margin-top:10px;
+    border:none;
+    border-radius:16px;
+    font-size:16px;
+    font-weight:700;
+    color:white;
+    cursor:pointer;
+    background:linear-gradient(135deg,#2563eb,#7c3aed);
+    transition:0.25s;
+    box-shadow:0 8px 25px rgba(37,99,235,0.35);
 }
 
 button:hover{
-  background:#1d4ed8;
+    transform:translateY(-2px);
+    box-shadow:0 12px 30px rgba(37,99,235,0.45);
+}
+
+button:active{
+    transform:scale(0.98);
 }
 
 .resultado{
-  margin-top:20px;
-  padding:20px;
-  background:#f9fafb;
-  border-radius:12px;
-  border:1px solid #e5e7eb;
-  line-height:1.8;
+    margin-top:28px;
+    padding:25px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.08);
+    display:none;
+}
+
+.resultado h2{
+    margin-bottom:18px;
+    font-size:22px;
+    color:#f8fafc;
+}
+
+.resultado .linha{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 0;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+    gap:15px;
+}
+
+.resultado .linha:last-child{
+    border-bottom:none;
+}
+
+.label{
+    color:#cbd5e1;
+    font-size:15px;
+}
+
+.valor{
+    font-weight:700;
+    color:#fff;
 }
 
 .destaque{
-  color:#16a34a;
-  font-weight:bold;
+    color:#4ade80;
+    font-weight:700;
+}
+
+hr{
+    border:none;
+    height:1px;
+    background:rgba(255,255,255,0.08);
+    margin:18px 0;
+}
+
+@media(max-width:700px){
+
+    .container{
+        padding:25px;
+    }
+
+    .row{
+        grid-template-columns:1fr;
+    }
+
+    .topo h1{
+        font-size:26px;
+    }
+
+    .resultado .linha{
+        flex-direction:column;
+        align-items:flex-start;
+    }
 }
 </style>
-
 </head>
+
 <body>
 
 <div class="container">
 
-<h1>Algoritmo de Berkeley</h1>
+    <div class="topo">
+        <h1>Algoritmo de Berkeley</h1>
+        <p>Simulação de sincronização de relógios distribuídos</p>
+    </div>
 
-<div class="bloco">
-<label>Servidor</label>
-<input type="time" id="servidor" value="16:00">
-</div>
+    <div class="card">
 
-<div class="row">
+        <div class="card-title">Servidor Principal</div>
 
-<div class="bloco">
-<label>P1 horário base</label>
-<input type="time" id="p1_base" value="22:00">
-</div>
+        <div class="bloco">
+            <label for="servidor">Horário do Servidor</label>
+            <input type="time" id="servidor" value="16:00">
+        </div>
 
-<div class="bloco">
-<label>P1 horário de envio</label>
-<input type="time" id="p1_envio" value="22:05">
-</div>
+    </div>
 
-</div>
+    <div class="card">
 
-<div class="row">
+        <div class="card-title">Processo P1</div>
 
-<div class="bloco">
-<label>P2 horário base</label>
-<input type="time" id="p2_base" value="08:00">
-</div>
+        <div class="row">
 
-<div class="bloco">
-<label>P2 horário de envio</label>
-<input type="time" id="p2_envio" value="08:15">
-</div>
+            <div class="bloco">
+                <label for="p1_base">Horário Base</label>
+                <input type="time" id="p1_base" value="22:00">
+            </div>
 
-</div>
+            <div class="bloco">
+                <label for="p1_envio">Horário de Envio</label>
+                <input type="time" id="p1_envio" value="22:05">
+            </div>
 
-<button onclick="sincronizar()">Sincronizar</button>
+        </div>
 
-<div class="resultado" id="resultado"></div>
+    </div>
+
+    <div class="card">
+
+        <div class="card-title">Processo P2</div>
+
+        <div class="row">
+
+            <div class="bloco">
+                <label for="p2_base">Horário Base</label>
+                <input type="time" id="p2_base" value="08:00">
+            </div>
+
+            <div class="bloco">
+                <label for="p2_envio">Horário de Envio</label>
+                <input type="time" id="p2_envio" value="08:15">
+            </div>
+
+        </div>
+
+    </div>
+
+    <button onclick="sincronizar()">
+        Sincronizar Relógios
+    </button>
+
+    <div class="resultado" id="resultado"></div>
 
 </div>
 
 <script>
 
 function toSec(t){
-  const [h,m] = t.split(":").map(Number);
-  return h*3600 + m*60;
+    const [h,m] = t.split(":").map(Number);
+    return h * 3600 + m * 60;
 }
 
 function toTime(sec){
-  sec = Math.round(sec % 86400);
-  if(sec < 0) sec += 86400;
 
-  const h = Math.floor(sec/3600);
-  const m = Math.floor((sec%3600)/60);
+    sec = Math.round(sec % 86400);
 
-  return String(h).padStart(2,'0')+":"+String(m).padStart(2,'0');
+    if(sec < 0){
+        sec += 86400;
+    }
+
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+
+    return String(h).padStart(2,'0') + ":" + String(m).padStart(2,'0');
 }
 
 function sincronizar(){
 
-  const servidor = toSec(document.getElementById("servidor").value);
+    const servidor = toSec(document.getElementById("servidor").value);
 
-  const p1_base = toSec(document.getElementById("p1_base").value);
-  const p1_envio = toSec(document.getElementById("p1_envio").value);
+    const p1_base = toSec(document.getElementById("p1_base").value);
+    const p1_envio = toSec(document.getElementById("p1_envio").value);
 
-  const p2_base = toSec(document.getElementById("p2_base").value);
-  const p2_envio = toSec(document.getElementById("p2_envio").value);
+    const p2_base = toSec(document.getElementById("p2_base").value);
+    const p2_envio = toSec(document.getElementById("p2_envio").value);
 
-  // delays
-  const d1 = p1_envio - p1_base;
-  const d2 = p2_envio - p2_base;
+    // delays
+    const d1 = p1_envio - p1_base;
+    const d2 = p2_envio - p2_base;
 
-  // média Berkeley
-  const media = (servidor + p1_base + p2_base) / 3;
+    // média Berkeley
+    const media = (servidor + p1_base + p2_base) / 3;
 
-  // offsets
-  const offS = media - servidor;
-  const offP1 = media - p1_base;
-  const offP2 = media - p2_base;
+    // offsets
+    const offS = media - servidor;
+    const offP1 = media - p1_base;
+    const offP2 = media - p2_base;
 
-  // sincronização
-  const servidorSync = servidor + offS;
-  const p1SyncBase = p1_base + offP1;
-  const p2SyncBase = p2_base + offP2;
+    // sincronização
+    const servidorSync = servidor + offS;
+    const p1SyncBase = p1_base + offP1;
+    const p2SyncBase = p2_base + offP2;
 
-  // envios sincronizados
-  const p1SyncEnvio = p1SyncBase + d1;
-  const p2SyncEnvio = p2SyncBase + d2;
+    // envios sincronizados
+    const p1SyncEnvio = p1SyncBase + d1;
+    const p2SyncEnvio = p2SyncBase + d2;
 
-  document.getElementById("resultado").innerHTML = `
-    <div>
-      Média sincronizada: <span class="destaque">${toTime(media)}</span>
-    </div>
+    const resultado = document.getElementById("resultado");
 
-    <hr style="margin:15px 0;">
+    resultado.style.display = "block";
 
-    <div>Servidor ajuste: ${Math.round(offS/60)} min → <strong>${toTime(servidorSync)}</strong></div>
-    <div>P1 ajuste: ${Math.round(offP1/60)} min → <strong>${toTime(p1SyncBase)}</strong></div>
-    <div>P2 ajuste: ${Math.round(offP2/60)} min → <strong>${toTime(p2SyncBase)}</strong></div>
+    resultado.innerHTML = `
 
-    <hr style="margin:15px 0;">
+        <h2>Resultado da Sincronização</h2>
 
-    <div>P1 envio sincronizado: <strong>${toTime(p1SyncEnvio)}</strong></div>
-    <div>P2 envio sincronizado: <strong>${toTime(p2SyncEnvio)}</strong></div>
-  `;
+        <div class="linha">
+            <span class="label">Média sincronizada</span>
+            <span class="valor destaque">${toTime(media)}</span>
+        </div>
+
+        <hr>
+
+        <div class="linha">
+            <span class="label">Servidor</span>
+            <span class="valor">
+                Ajuste ${Math.round(offS/60)} min → ${toTime(servidorSync)}
+            </span>
+        </div>
+
+        <div class="linha">
+            <span class="label">P1</span>
+            <span class="valor">
+                Ajuste ${Math.round(offP1/60)} min → ${toTime(p1SyncBase)}
+            </span>
+        </div>
+
+        <div class="linha">
+            <span class="label">P2</span>
+            <span class="valor">
+                Ajuste ${Math.round(offP2/60)} min → ${toTime(p2SyncBase)}
+            </span>
+        </div>
+
+        <hr>
+
+        <div class="linha">
+            <span class="label">P1 envio sincronizado</span>
+            <span class="valor">${toTime(p1SyncEnvio)}</span>
+        </div>
+
+        <div class="linha">
+            <span class="label">P2 envio sincronizado</span>
+            <span class="valor">${toTime(p2SyncEnvio)}</span>
+        </div>
+
+    `;
 }
 
 </script>
