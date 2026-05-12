@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Algoritmo de Berkeley</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial;
+}
+
+body{
+  background:#f3f4f6;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  padding:20px;
+}
+
+.container{
+  width:650px;
+  background:white;
+  padding:30px;
+  border-radius:16px;
+  box-shadow:0 4px 20px rgba(0,0,0,0.1);
+}
+
+h1{
+  text-align:center;
+  margin-bottom:20px;
+}
+
+.row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+
+.bloco{
+  margin-bottom:15px;
+}
+
+label{
+  display:block;
+  margin-bottom:6px;
+  font-weight:bold;
+}
+
+input{
+  width:100%;
+  padding:10px;
+  border:1px solid #ccc;
+  border-radius:8px;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  margin-top:10px;
+  background:#2563eb;
+  color:white;
+  border:none;
+  border-radius:10px;
+  font-size:16px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+button:hover{
+  background:#1d4ed8;
+}
+
+.resultado{
+  margin-top:20px;
+  padding:20px;
+  background:#f9fafb;
+  border-radius:12px;
+  border:1px solid #e5e7eb;
+  line-height:1.8;
+}
+
+.destaque{
+  color:#16a34a;
+  font-weight:bold;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>Algoritmo de Berkeley</h1>
+
+<div class="bloco">
+<label>Servidor</label>
+<input type="time" id="servidor" value="16:00">
+</div>
+
+<div class="row">
+
+<div class="bloco">
+<label>P1 horário base</label>
+<input type="time" id="p1_base" value="22:00">
+</div>
+
+<div class="bloco">
+<label>P1 horário de envio</label>
+<input type="time" id="p1_envio" value="22:05">
+</div>
+
+</div>
+
+<div class="row">
+
+<div class="bloco">
+<label>P2 horário base</label>
+<input type="time" id="p2_base" value="08:00">
+</div>
+
+<div class="bloco">
+<label>P2 horário de envio</label>
+<input type="time" id="p2_envio" value="08:15">
+</div>
+
+</div>
+
+<button onclick="sincronizar()">Sincronizar</button>
+
+<div class="resultado" id="resultado"></div>
+
+</div>
+
+<script>
+
+function toSec(t){
+  const [h,m] = t.split(":").map(Number);
+  return h*3600 + m*60;
+}
+
+function toTime(sec){
+  sec = Math.round(sec % 86400);
+  if(sec < 0) sec += 86400;
+
+  const h = Math.floor(sec/3600);
+  const m = Math.floor((sec%3600)/60);
+
+  return String(h).padStart(2,'0')+":"+String(m).padStart(2,'0');
+}
+
+function sincronizar(){
+
+  const servidor = toSec(document.getElementById("servidor").value);
+
+  const p1_base = toSec(document.getElementById("p1_base").value);
+  const p1_envio = toSec(document.getElementById("p1_envio").value);
+
+  const p2_base = toSec(document.getElementById("p2_base").value);
+  const p2_envio = toSec(document.getElementById("p2_envio").value);
+
+  // delays
+  const d1 = p1_envio - p1_base;
+  const d2 = p2_envio - p2_base;
+
+  // média Berkeley
+  const media = (servidor + p1_base + p2_base) / 3;
+
+  // offsets
+  const offS = media - servidor;
+  const offP1 = media - p1_base;
+  const offP2 = media - p2_base;
+
+  // sincronização
+  const servidorSync = servidor + offS;
+  const p1SyncBase = p1_base + offP1;
+  const p2SyncBase = p2_base + offP2;
+
+  // envios sincronizados
+  const p1SyncEnvio = p1SyncBase + d1;
+  const p2SyncEnvio = p2SyncBase + d2;
+
+  document.getElementById("resultado").innerHTML = `
+    <div>
+      Média sincronizada: <span class="destaque">${toTime(media)}</span>
+    </div>
+
+    <hr style="margin:15px 0;">
+
+    <div>Servidor ajuste: ${Math.round(offS/60)} min → <strong>${toTime(servidorSync)}</strong></div>
+    <div>P1 ajuste: ${Math.round(offP1/60)} min → <strong>${toTime(p1SyncBase)}</strong></div>
+    <div>P2 ajuste: ${Math.round(offP2/60)} min → <strong>${toTime(p2SyncBase)}</strong></div>
+
+    <hr style="margin:15px 0;">
+
+    <div>P1 envio sincronizado: <strong>${toTime(p1SyncEnvio)}</strong></div>
+    <div>P2 envio sincronizado: <strong>${toTime(p2SyncEnvio)}</strong></div>
+  `;
+}
+
+</script>
+
+</body>
+</html>
